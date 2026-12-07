@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Run Derby – Grammar Edition (Lesson 31)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #030712;
+      color: #f8fafc;
+    }
+    h1, h2, h3, .font-display {
+      font-family: 'Montserrat', sans-serif;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .runner-active {
+      animation: pulseGlow 1.2s infinite ease-in-out;
+    }
+    @keyframes popBanner {
+      0% { transform: scale(0.7); opacity: 0; }
+      70% { transform: scale(1.05); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-banner {
+      animation: popBanner 0.35s ease-out forwards;
+    }
+    @keyframes spinSlot {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    .roulette-spinning {
+      animation: spinSlot 0.1s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none bg-[#040918] overflow-x-hidden">
+
+  <!-- TOP STADIUM SCOREBOARD HEADER -->
+  <header class="bg-slate-950 border-b-2 border-slate-800 px-4 py-3 shadow-2xl z-20">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
+      <!-- Title -->
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">⚾</span>
+        <div>
+          <h1 class="text-base sm:text-xl font-black uppercase tracking-wider text-white leading-none">
+            GOLDEN BAT ROULETTE <span class="text-amber-400">DERBY</span>
+          </h1>
+          <span class="text-xs text-sky-400 font-bold">
+            Lesson 31 Final Game • Yhamil, Claudia &amp; Angela
+          </span>
+        </div>
+      </div>
+
+      <!-- LIVE SCOREBOARD -->
+      <div class="flex items-center gap-3 sm:gap-5 bg-slate-900 border border-slate-700 px-4 py-2 rounded-2xl shadow-inner">
+        <!-- Team Blue -->
+        <div id="team-blue-box" class="flex items-center gap-2.5 px-3 py-1 rounded-xl border-2 border-sky-400 bg-sky-950/80 transition-all">
+          <div>
+            <span class="text-[10px] font-black uppercase tracking-widest text-sky-300 block">TEAM BLUE</span>
+            <span class="text-xs font-bold text-white">Nationals</span>
+          </div>
+          <span id="score-blue" class="text-2xl sm:text-3xl font-black text-white px-2">0</span>
+        </div>
+
+        <!-- Strikes & Turn Indicator -->
+        <div class="text-center px-2">
+          <span id="turn-label" class="text-[11px] font-black uppercase tracking-wider text-amber-300 block">
+            AT BAT: TEAM BLUE
+          </span>
+          <div class="flex items-center justify-center gap-1.5 mt-1">
+            <span class="text-[10px] font-bold text-slate-400 uppercase">STRIKES:</span>
+            <span id="strike-1" class="w-3.5 h-3.5 rounded-full bg-slate-800 border border-slate-600"></span>
+            <span id="strike-2" class="w-3.5 h-3.5 rounded-full bg-slate-800 border border-slate-600"></span>
+            <span id="strike-3" class="w-3.5 h-3.5 rounded-full bg-slate-800 border border-slate-600"></span>
+          </div>
+        </div>
+
+        <!-- Team Red -->
+        <div id="team-red-box" class="flex items-center gap-2.5 px-3 py-1 rounded-xl border-2 border-transparent bg-slate-950/70 opacity-75 transition-all">
+          <span id="score-red" class="text-2xl sm:text-3xl font-black text-white px-2">0</span>
+          <div class="text-right">
+            <span class="text-[10px] font-black uppercase tracking-widest text-red-400 block">TEAM RED</span>
+            <span class="text-xs font-bold text-white">Yankees</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Utility Controls -->
+      <div class="flex items-center gap-2">
+        <button onclick="openRosterModal()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-xs font-black text-slate-950 shadow cursor-pointer">
+          ⚙️ Nombres (<span id="roster-count">20</span>)
+        </button>
+        <button onclick="switchTeam()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 cursor-pointer">
+          🔄 Equipo
+        </button>
+        <button onclick="resetGame()" class="px-3 py-1.5 rounded-xl bg-red-950 hover:bg-red-900 border border-red-700 text-xs font-bold text-red-200 cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LIVE BATTER ROULETTE BAR -->
+  <section class="bg-gradient-to-r from-slate-950 via-blue-950/80 to-slate-950 border-b border-sky-500/30 px-4 py-3 z-10">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Current Batter Display -->
+      <div class="flex items-center gap-3 flex-1 min-w-[260px]">
+        <div id="batter-avatar" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-2xl shadow-lg shrink-0">
+          🧢
+        </div>
+        <div>
+          <span id="batter-team-tag" class="text-[11px] font-black uppercase tracking-widest text-sky-400 block">
+            NEXT AT BAT • READY TO SPIN
+          </span>
+          <div id="current-batter-name" class="text-xl sm:text-2xl font-black text-white tracking-tight">
+            Press &ldquo;Sortear Bateador&rdquo; →
+          </div>
+        </div>
+      </div>
+
+      <!-- Spin & Lifeline Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          id="spin-btn"
+          onclick="spinBatterRoulette()"
+          class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs sm:text-sm uppercase tracking-wider shadow-[0_0_20px_rgba(16,185,129,0.4)] transition transform active:scale-95 cursor-pointer"
+        >
+          🎰 Sortear Bateador (<span id="remaining-players">20</span>)
+        </button>
+
+        <button
+          id="lifeline-btn"
+          onclick="useCallAFriend()"
+          class="px-3.5 py-2.5 rounded-2xl bg-purple-900/90 hover:bg-purple-800 border border-purple-400/60 text-purple-100 font-black text-xs cursor-pointer"
+        >
+          📞 Call a Friend
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROSTER MODAL (ADD / EDIT 20 NAMES LIVE IN CLASS) -->
+  <div id="roster-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border-2 border-sky-500/60 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black uppercase text-white">⚙️ Lista de Jugadores en Clase</h2>
+          <p class="text-xs text-slate-400">Escribe o pega los nombres (uno por línea). Se dividen solos en Team Blue y Team Red.</p>
+        </div>
+        <button onclick="closeRosterModal()" class="text-slate-400 hover:text-white font-black text-xl px-2 cursor-pointer">✕</button>
+      </div>
+
+      <textarea
+        id="roster-textarea"
+        rows="9"
+        placeholder="Ejemplo:&#10;Juan Perez&#10;Maria Lopez&#10;Carlos..."
+        class="w-full bg-slate-950 border border-slate-700 focus:border-sky-400 rounded-2xl p-3 text-sm text-white font-medium outline-none"
+      ></textarea>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button
+          onclick="loadDefaultNumbers()"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 cursor-pointer"
+        >
+          🔢 Usar Números (#1 al #20)
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            onclick="closeRosterModal()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer"
+          >
+            Cancelar
+          </button>
+          <button
+            onclick="saveCustomRoster()"
+            class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-black text-slate-950 shadow cursor-pointer"
+          >
+            ✅ Guardar Lista
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVENT POPUP BANNER (HOME RUN / STRIKE OUT / SINGLE) -->
+  <div id="event-banner" class="hidden fixed inset-0 z-50 flex items-center justify-center pointer-events-none px-4">
+    <div id="event-banner-card" class="animate-banner px-8 py-6 rounded-3xl border-4 text-center shadow-[0_25px_80px_rgba(0,0,0,0.9)]">
+      <div id="event-emoji" class="text-5xl sm:text-6xl mb-2">🔥</div>
+      <h2 id="event-title" class="text-3xl sm:text-5xl font-black uppercase tracking-wider text-white">HOME RUN!</h2>
+      <p id="event-subtitle" class="text-sm sm:text-lg font-bold text-amber-200 mt-1">+1 Run scored!</p>
+    </div>
+  </div>
+
+  <!-- MAIN ARENA: LEFT DIAMOND + RIGHT QUESTION DECK -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+
+    <!-- LEFT 5 COLS: INTERACTIVE BASEBALL DIAMOND -->
+    <div class="lg:col-span-5 bg-gradient-to-b from-emerald-900/50 to-emerald-950/90 border-2 border-emerald-500/40 rounded-3xl p-5 flex flex-col items-center justify-between shadow-2xl">
+      <div class="w-full flex items-center justify-between mb-2">
+        <span class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-400/40 text-xs font-black text-emerald-300 uppercase">
+          Live Field Diamond
+        </span>
+        <span id="bases-status" class="text-xs font-bold text-slate-300">
+          Bases Empty
+        </span>
+      </div>
+
+      <!-- SVG Field with Runners -->
+      <svg viewBox="0 0 420 380" class="w-full max-w-[360px] h-auto my-2 drop-shadow-2xl">
+        <!-- Grass -->
+        <path d="M 20 190 A 195 195 0 0 1 400 190 L 210 355 Z" fill="#15803D" stroke="#4ADE80" stroke-width="3" />
+        <!-- Infield Dirt -->
+        <polygon points="210,75 345,205 210,335 75,205" fill="#B45309" stroke="#FDE68A" stroke-width="2" />
+        <!-- Infield Grass -->
+        <polygon points="210,108 310,205 210,302 110,205" fill="#16A34A" />
+        <!-- Foul Lines -->
+        <line x1="210" y1="320" x2="25" y2="140" stroke="#FFFFFF" stroke-width="2.5" />
+        <line x1="210" y1="320" x2="395" y2="140" stroke="#FFFFFF" stroke-width="2.5" />
+        <!-- Pitcher Mound -->
+        <circle cx="210" cy="205" r="18" fill="#B45309" stroke="#FDE68A" stroke-width="1.5" />
+
+        <!-- 2nd Base (Top) -->
+        <g>
+          <rect id="base-2-rect" x="198" y="83" width="24" height="24" transform="rotate(45 210 95)" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" />
+          <text x="210" y="66" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">2ND BASE</text>
+          <g id="runner-2" class="hidden runner-active">
+            <circle cx="210" cy="95" r="16" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3" />
+            <text x="210" y="100" text-anchor="middle" font-size="15">🏃</text>
+          </g>
+        </g>
+
+        <!-- 3rd Base (Left) -->
+        <g>
+          <rect id="base-3-rect" x="83" y="193" width="24" height="24" transform="rotate(45 95 205)" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" />
+          <text x="48" y="209" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">3RD</text>
+          <g id="runner-3" class="hidden runner-active">
+            <circle cx="95" cy="205" r="16" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3" />
+            <text x="95" y="210" text-anchor="middle" font-size="15">🏃</text>
+          </g>
+        </g>
+
+        <!-- 1st Base (Right) -->
+        <g>
+          <rect id="base-1-rect" x="313" y="193" width="24" height="24" transform="rotate(45 325 205)" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" />
+          <text x="372" y="209" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="900">1ST</text>
+          <g id="runner-1" class="hidden runner-active">
+            <circle cx="325" cy="205" r="16" fill="#38BDF8" stroke="#FFFFFF" stroke-width="3" />
+            <text x="325" y="210" text-anchor="middle" font-size="15">🏃</text>
+          </g>
+        </g>
+
+        <!-- Home Plate (Bottom) -->
+        <g>
+          <polygon points="210,334 222,322 218,310 202,310 198,322" fill="#EF4444" stroke="#FFFFFF" stroke-width="2.5" />
+          <text x="210" y="352" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="900">HOME PLATE</text>
+        </g>
+      </svg>
+
+      <!-- Manual Moderator Base Controls -->
+      <div class="w-full grid grid-cols-3 gap-2 pt-2 border-t border-emerald-500/30">
+        <button onclick="advanceBases(1)" class="py-2 px-2 rounded-xl bg-sky-600 hover:bg-sky-500 font-black text-xs text-white shadow cursor-pointer">
+          ⚾ Single (+1 Base)
+        </button>
+        <button onclick="triggerHomeRun()" class="py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 font-black text-xs text-slate-950 shadow cursor-pointer">
+          🔥 Home Run!
+        </button>
+        <button onclick="addStrike()" class="py-2 px-2 rounded-xl bg-red-600 hover:bg-red-500 font-black text-xs text-white shadow cursor-pointer">
+          ❌ Strike!
+        </button>
+      </div>
+    </div>
+
+    <!-- RIGHT 7 COLS: CHALLENGE CARD -->
+    <div class="lg:col-span-7 bg-slate-900/95 border-2 border-slate-700 rounded-3xl p-6 sm:p-8 flex flex-col justify-between shadow-2xl min-h-[430px]">
+      <!-- Top Inning & Moderator Tag -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-4">
+        <div class="flex items-center gap-2">
+          <span id="inning-badge" class="px-3 py-1 rounded-lg bg-sky-600 text-white font-black text-xs uppercase">
+            INNING 1 • GRAMMAR
+          </span>
+          <span id="moderator-badge" class="text-xs font-bold text-slate-400">
+            Moderator: Claudia Merma
+          </span>
+        </div>
+        <span id="q-counter" class="text-xs font-black text-amber-300 bg-slate-950 px-3 py-1 rounded-full border border-slate-700">
+          Question 1 / 20
+        </span>
+      </div>
+
+      <!-- Question Content -->
+      <div class="my-auto py-6">
+        <h2 id="question-text" class="text-xl sm:text-3xl font-black text-white leading-snug">
+          Loading question...
+        </h2>
+
+        <!-- Options Grid (for Multiple Choice) -->
+        <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6"></div>
+
+        <!-- Answer Reveal Box (for Speaking/Open Challenges) -->
+        <div id="answer-box" class="hidden mt-5 bg-emerald-950/90 border-2 border-emerald-400 rounded-2xl p-4">
+          <span class="text-xs font-black uppercase tracking-wider text-emerald-300 block mb-1">
+            ✅ CORRECT ANSWER / EXAMPLE:
+          </span>
+          <p id="answer-text" class="text-base sm:text-lg font-extrabold text-white"></p>
+        </div>
+      </div>
+
+      <!-- Bottom Card Navigation -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800 pt-4">
+        <button
+          id="reveal-btn"
+          onclick="revealAnswer()"
+          class="px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-black text-xs sm:text-sm cursor-pointer"
+        >
+          👁️ Show Answer
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button
+            onclick="prevQuestion()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-xs sm:text-sm text-slate-200 cursor-pointer"
+          >
+            ← Previous
+          </button>
+          <button
+            onclick="nextQuestion()"
+            class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 font-black text-xs sm:text-sm text-white shadow-lg cursor-pointer"
+          >
+            Next Pitch →
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // =========================================================================
+    // GAME QUESTIONS DATABASE (20 CHALLENGES FOR 20 STUDENTS - LESSON 31)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        inning: "INNING 1 • COMPARATIVES",
+        moderator: "Claudia Merma",
+        text: "1. A Ferrari is ______ (fast) than a bicycle.",
+        options: [
+          { label: "A) Fast", correct: false },
+          { label: "B) Faster", correct: true },
+          { label: "C) Fastest", correct: false }
+        ],
+        answer: "Faster — Short adjective + -ER + THAN (compares two things)."
+      },
+      {
+        inning: "INNING 1 • COMPARATIVES",
+        moderator: "Claudia Merma",
+        text: "2. A bicycle is ______ (cheap) than a car.",
+        options: [
+          { label: "A) Cheaper", correct: true },
+          { label: "B) Cheapest", correct: false },
+          { label: "C) More cheap", correct: false }
+        ],
+        answer: "Cheaper — 'A bicycle is cheaper than a car.'"
+      },
+      {
+        inning: "INNING 1 • COMPARATIVES",
+        moderator: "Claudia Merma",
+        text: "3. Which word means 'que' in English comparisons?",
+        options: [
+          { label: "A) The", correct: false },
+          { label: "B) Should", correct: false },
+          { label: "C) Than", correct: true }
+        ],
+        answer: "THAN — Example: Faster THAN a bus."
+      },
+      {
+        inning: "INNING 1 • SPELLING RULES",
+        moderator: "Claudia Merma",
+        text: "4. Nice → ______ (Adjective ending in -E)",
+        options: [
+          { label: "A) Niceer", correct: false },
+          { label: "B) Nicer", correct: true },
+          { label: "C) More nice", correct: false }
+        ],
+        answer: "Nicer — Rule 2: Adjectives ending in -E, just add -R."
+      },
+      {
+        inning: "INNING 1 • SPELLING RULES",
+        moderator: "Claudia Merma",
+        text: "5. Easy → ______ (Adjective ending in -Y)",
+        options: [
+          { label: "A) Easyer", correct: false },
+          { label: "B) More easy", correct: false },
+          { label: "C) Easier", correct: true }
+        ],
+        answer: "Easier — Rule 3: Change Y to I + ER."
+      },
+      {
+        inning: "INNING 1 • SPELLING RULES",
+        moderator: "Claudia Merma",
+        text: "6. Expensive → ______ (Long adjective)",
+        options: [
+          { label: "A) Expensiver", correct: false },
+          { label: "B) More expensive", correct: true },
+          { label: "C) Most expensiver", correct: false }
+        ],
+        answer: "More expensive — Rule 4: Use MORE + long adjective."
+      },
+      {
+        inning: "INNING 1 • IRREGULAR FORM",
+        moderator: "Claudia Merma",
+        text: "7. Being early is ______ (good) than being late.",
+        options: [
+          { label: "A) Gooder", correct: false },
+          { label: "B) Better", correct: true },
+          { label: "C) Best", correct: false }
+        ],
+        answer: "Better — Irregular comparative of GOOD!"
+      },
+      {
+        inning: "INNING 2 • SUPERLATIVES",
+        moderator: "Claudia Merma",
+        text: "8. In Anna's story, the Metro is ______ transportation option.",
+        options: [
+          { label: "A) Faster", correct: false },
+          { label: "B) The fastest", correct: true },
+          { label: "C) Fast than", correct: false }
+        ],
+        answer: "The fastest — Superlative compares ONE thing with the entire group."
+      },
+      {
+        inning: "INNING 2 • SUPERLATIVES",
+        moderator: "Claudia Merma",
+        text: "9. Mount Everest is ______ (high) mountain in the world.",
+        options: [
+          { label: "A) The highest", correct: true },
+          { label: "B) Higher than", correct: false },
+          { label: "C) Most high", correct: false }
+        ],
+        answer: "The highest — THE + superlative adjective."
+      },
+      {
+        inning: "INNING 2 • SUPERLATIVES",
+        moderator: "Claudia Merma",
+        text: "10. What is the superlative form of GOOD?",
+        options: [
+          { label: "A) The goodest", correct: false },
+          { label: "B) The better", correct: false },
+          { label: "C) The best", correct: true }
+        ],
+        answer: "The best — Good → Better → The best!"
+      },
+      {
+        inning: "INNING 2 • COMP vs SUP",
+        moderator: "Claudia Merma",
+        text: "11. Which sentence compares TWO things?",
+        options: [
+          { label: "A) The bus is faster than a bicycle.", correct: true },
+          { label: "B) The Metro is the fastest.", correct: false }
+        ],
+        answer: "A — 'Faster than' compares two things (bus vs bicycle)."
+      },
+      {
+        inning: "INNING 2 • BASEBALL VOCAB",
+        moderator: "Yhamil William Nina Calani",
+        text: "12. What is the equipment used to hit the baseball?",
+        options: [
+          { label: "A) A ticket", correct: false },
+          { label: "B) A bat", correct: true },
+          { label: "C) A stadium", correct: false }
+        ],
+        answer: "A bat! (Equipment used to hit the ball)."
+      },
+      {
+        inning: "INNING 2 • BASEBALL VOCAB",
+        moderator: "Yhamil William Nina Calani",
+        text: "13. When a player hits the ball and runs all 4 bases to score, it is a...",
+        options: [
+          { label: "A) Home run", correct: true },
+          { label: "B) Fan", correct: false },
+          { label: "C) Bus", correct: false }
+        ],
+        answer: "HOME RUN! A successful hit that allows a player to score."
+      },
+      {
+        inning: "INNING 3 • GIVING ADVICE",
+        moderator: "Angela Cordero",
+        text: "14. Anna asks: “What ______ I do?”",
+        options: [
+          { label: "A) Faster", correct: false },
+          { label: "B) Should", correct: true },
+          { label: "C) Than", correct: false }
+        ],
+        answer: "Should — 'What should I do?' (Asking for advice)."
+      },
+      {
+        inning: "INNING 3 • GIVING ADVICE",
+        moderator: "Angela Cordero",
+        text: "15. Ashley gives advice: “You ______ take the Metro!”",
+        options: [
+          { label: "A) Should", correct: true },
+          { label: "B) Fastest", correct: false },
+          { label: "C) Bigger", correct: false }
+        ],
+        answer: "You should take the Metro! (SHOULD = Deberías)."
+      },
+      {
+        inning: "INNING 3 • GIVING ADVICE",
+        moderator: "Angela Cordero",
+        text: "16. Another formal way to say 'You should take the Metro' is:",
+        options: [
+          { label: "A) You ought to take the Metro.", correct: true },
+          { label: "B) You than take the Metro.", correct: false }
+        ],
+        answer: "You ought to take the Metro! (OUGHT TO = Deberías)."
+      },
+      {
+        inning: "INNING 3 • ADVICE SPEAKING",
+        moderator: "Angela Cordero",
+        text: "17. 🎤 Speaking: Your friend is always late to class. Give advice using 'You should...'",
+        options: [],
+        answer: "Example: “You should wake up earlier!” or “You should take a taxi!”"
+      },
+      {
+        inning: "INNING 3 • PRONUNCIATION",
+        moderator: "Angela Cordero",
+        text: "18. What is the reduced vowel sound /ə/ in 'faster than a bus' called?",
+        options: [
+          { label: "A) Home run", correct: false },
+          { label: "B) Schwa (ə)", correct: true },
+          { label: "C) Superlative", correct: false }
+        ],
+        answer: "SCHWA (ə) — In natural speech, 'than' can sound like /ən/."
+      },
+      {
+        inning: "INNING 3 • PRONUNCIATION",
+        moderator: "Angela Cordero",
+        text: "19. 🎙️ Pronunciation Challenge: Say aloud 2 times: “Bigger 'ən a bus, faster 'ən a taxi!”",
+        options: [],
+        answer: "Great job! Natural rhythm with reduced /ən/."
+      },
+      {
+        inning: "INNING 3 • GRAND SLAM FINAL",
+        moderator: "Yhamil, Claudia & Angela",
+        text: "20. 🏆 Final Challenge: Compare TWO objects or classmates in this room using English!",
+        options: [],
+        answer: "Example: “The teacher's desk is bigger than my desk.”"
+      }
+    ];
+
+    // =========================================================================
+    // GAME & ROULETTE STATE
+    // =========================================================================
+    const DEFAULT_PLAYERS = Array.from({ length: 20 }, (_, i) => `Student #${i + 1}`);
+    let playersList = JSON.parse(localStorage.getItem('lesson31_players') || 'null') || [...DEFAULT_PLAYERS];
+    let usedPlayers = [];
+    let isSpinning = false;
+
+    let currentQ = 0;
+    let activeTeam = 'blue'; // 'blue' or 'red'
+    let scoreBlue = 0;
+    let scoreRed = 0;
+    let strikes = 0;
+    let bases = [false, false, false]; // [1st, 2nd, 3rd]
+    let answeredCurrent = false;
+
+    // Simple Web Audio Sound Effects (No external MP3 needed!)
+    function playSound(type) {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'tick') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(680, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.05);
+        } else if (type === 'hit') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.2);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.2);
+        } else if (type === 'homerun') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(440, ctx.currentTime);
+          osc.frequency.setValueAtTime(554, ctx.currentTime + 0.12);
+          osc.frequency.setValueAtTime(659, ctx.currentTime + 0.24);
+          osc.frequency.setValueAtTime(880, ctx.currentTime + 0.36);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.6);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.6);
+        } else if (type === 'strike') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, ctx.currentTime);
+          osc.frequency.linearRampToValueAtTime(110, ctx.currentTime + 0.28);
+          gain.gain.setValueAtTime(0.2, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.3);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.3);
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // ROSTER & ROULETTE FUNCTIONS
+    // =========================================================================
+    function openRosterModal() {
+      document.getElementById('roster-textarea').value = playersList.join('\n');
+      document.getElementById('roster-modal').classList.remove('hidden');
+    }
+
+    function closeRosterModal() {
+      document.getElementById('roster-modal').classList.add('hidden');
+    }
+
+    function loadDefaultNumbers() {
+      document.getElementById('roster-textarea').value = DEFAULT_PLAYERS.join('\n');
+    }
+
+    function saveCustomRoster() {
+      const raw = document.getElementById('roster-textarea').value;
+      const parsed = raw
+        .split(/[\n,]+/)
+        .map(name => name.trim())
+        .filter(Boolean);
+
+      if (parsed.length > 0) {
+        playersList = parsed;
+        usedPlayers = [];
+        localStorage.setItem('lesson31_players', JSON.stringify(playersList));
+        updateRosterCounter();
+        document.getElementById('current-batter-name').textContent = 'Roster Ready! Press Sortear →';
+        document.getElementById('batter-team-tag').textContent = `${playersList.length} PLAYERS LOADED`;
+      }
+      closeRosterModal();
+    }
+
+    function updateRosterCounter() {
+      const remaining = playersList.filter(p => !usedPlayers.includes(p)).length;
+      document.getElementById('roster-count').textContent = playersList.length;
+      document.getElementById('remaining-players').textContent = remaining;
+    }
+
+    function spinBatterRoulette() {
+      if (isSpinning) return;
+      let available = playersList.filter(p => !usedPlayers.includes(p));
+
+      // If all 20 played, reset pool automatically
+      if (available.length === 0) {
+        usedPlayers = [];
+        available = [...playersList];
+      }
+
+      isSpinning = true;
+      const nameEl = document.getElementById('current-batter-name');
+      const tagEl = document.getElementById('batter-team-tag');
+      nameEl.classList.add('roulette-spinning', 'text-amber-300');
+      tagEl.textContent = '🎰 SELECTING NEXT BATTER...';
+
+      let ticks = 0;
+      const maxTicks = 18;
+      const interval = setInterval(() => {
+        const randomPreview = available[Math.floor(Math.random() * available.length)];
+        nameEl.textContent = randomPreview;
+        playSound('tick');
+        ticks++;
+
+        if (ticks >= maxTicks) {
+          clearInterval(interval);
+          const chosen = available[Math.floor(Math.random() * available.length)];
+          usedPlayers.push(chosen);
+          isSpinning = false;
+          nameEl.classList.remove('roulette-spinning', 'text-amber-300');
+          nameEl.textContent = `⚾ ${chosen}`;
+
+          // Assign team automatically based on index in list
+          const idxInList = playersList.indexOf(chosen);
+          activeTeam = idxInList % 2 === 0 ? 'blue' : 'red';
+          strikes = 0;
+          updateScoreboardUI();
+          updateRosterCounter();
+
+          tagEl.textContent = activeTeam === 'blue'
+            ? '🔵 AT BAT FOR TEAM BLUE (NATIONALS)'
+            : '🔴 AT BAT FOR TEAM RED (YANKEES)';
+          playSound('hit');
+        }
+      }, 75);
+    }
+
+    function useCallAFriend() {
+      playSound('hit');
+      showBanner('📞', 'CALL A FRIEND!', 'Batter can ask 1 teammate for help!', 'bg-purple-900 border-purple-400');
+    }
+
+    function showBanner(emoji, title, subtitle, styleClass) {
+      const banner = document.getElementById('event-banner');
+      const card = document.getElementById('event-banner-card');
+      document.getElementById('event-emoji').textContent = emoji;
+      document.getElementById('event-title').textContent = title;
+      document.getElementById('event-subtitle').textContent = subtitle;
+
+      card.className = `animate-banner px-8 py-6 rounded-3xl border-4 text-center shadow-2xl ${styleClass}`;
+      banner.classList.remove('hidden');
+
+      setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 1500);
+    }
+
+    function addRuns(runs) {
+      if (runs <= 0) return;
+      if (activeTeam === 'blue') scoreBlue += runs;
+      else scoreRed += runs;
+      updateScoreboardUI();
+    }
+
+    function advanceBases(steps) {
+      playSound('hit');
+      let runsScored = 0;
+      for (let s = 0; s < steps; s++) {
+        if (bases[2]) runsScored++;
+        bases[2] = bases[1];
+        bases[1] = bases[0];
+        bases[0] = (s === 0);
+      }
+      if (runsScored > 0) {
+        addRuns(runsScored);
+        showBanner('🎉', 'RUN SCORED!', `+${runsScored} Run for Team ${activeTeam.toUpperCase()}!`, 'bg-emerald-900 border-emerald-400');
+      } else {
+        showBanner('⚾', 'SAFE ON BASE!', 'Runner advances!', 'bg-sky-900 border-sky-400');
+      }
+      updateFieldUI();
+    }
+
+    function triggerHomeRun() {
+      playSound('homerun');
+      const runnersOnBase = bases.filter(Boolean).length;
+      const totalRuns = runnersOnBase + 1;
+      bases = [false, false, false];
+      addRuns(totalRuns);
+      updateFieldUI();
+      showBanner(
+        '🔥',
+        totalRuns === 4 ? 'GRAND SLAM!!' : 'HOME RUN!!',
+        `+${totalRuns} Run${totalRuns > 1 ? 's' : ''} for Team ${activeTeam.toUpperCase()}!`,
+        'bg-gradient-to-br from-amber-600 to-red-700 border-amber-300'
+      );
+    }
+
+    function addStrike() {
+      playSound('strike');
+      strikes++;
+      if (strikes >= 3) {
+        updateScoreboardUI();
+        showBanner('📣', '3 STRIKES — OUT!', 'Switching teams at bat!', 'bg-red-950 border-red-500');
+        setTimeout(() => {
+          strikes = 0;
+          bases = [false, false, false];
+          activeTeam = activeTeam === 'blue' ? 'red' : 'blue';
+          updateScoreboardUI();
+          updateFieldUI();
+        }, 1200);
+      } else {
+        updateScoreboardUI();
+        showBanner('❌', `STRIKE ${strikes}!`, 'Careful! 3 strikes = Out', 'bg-slate-900 border-red-500');
+      }
+    }
+
+    function switchTeam() {
+      activeTeam = activeTeam === 'blue' ? 'red' : 'blue';
+      strikes = 0;
+      updateScoreboardUI();
+    }
+
+    function resetGame() {
+      scoreBlue = 0;
+      scoreRed = 0;
+      strikes = 0;
+      bases = [false, false, false];
+      activeTeam = 'blue';
+      currentQ = 0;
+      answeredCurrent = false;
+      usedPlayers = [];
+      document.getElementById('current-batter-name').textContent = 'Press "Sortear Bateador" →';
+      document.getElementById('batter-team-tag').textContent = 'NEXT AT BAT • READY TO SPIN';
+      updateRosterCounter();
+      updateScoreboardUI();
+      updateFieldUI();
+      renderQuestion();
+    }
+
+    function updateScoreboardUI() {
+      document.getElementById('score-blue').textContent = scoreBlue;
+      document.getElementById('score-red').textContent = scoreRed;
+
+      const blueBox = document.getElementById('team-blue-box');
+      const redBox = document.getElementById('team-red-box');
+      const turnLabel = document.getElementById('turn-label');
+
+      if (activeTeam === 'blue') {
+        blueBox.className = 'flex items-center gap-2.5 px-3 py-1 rounded-xl border-2 border-sky-400 bg-sky-950/90 transition-all';
+        redBox.className = 'flex items-center gap-2.5 px-3 py-1 rounded-xl border-2 border-transparent bg-slate-950/70 opacity-60 transition-all';
+        turnLabel.textContent = 'AT BAT: TEAM BLUE';
+        turnLabel.className = 'text-[11px] font-black uppercase tracking-wider text-sky-400 block';
+      } else {
+        redBox.className = 'flex items-center gap-2.5 px-3 py-1 rounded-xl border-2 border-red-400 bg-red-950/90 transition-all';
+        blueBox.className = 'flex items-center gap-2.5 px-3 py-1 rounded-xl border-2 border-transparent bg-slate-950/70 opacity-60 transition-all';
+        turnLabel.textContent = 'AT BAT: TEAM RED';
+        turnLabel.className = 'text-[11px] font-black uppercase tracking-wider text-red-400 block';
+      }
+
+      for (let i = 1; i <= 3; i++) {
+        const dot = document.getElementById(`strike-${i}`);
+        dot.className = i <= strikes
+          ? 'w-3.5 h-3.5 rounded-full bg-red-500 border border-red-200 shadow-[0_0_8px_#ef4444]'
+          : 'w-3.5 h-3.5 rounded-full bg-slate-800 border border-slate-600';
+      }
+    }
+
+    function updateFieldUI() {
+      document.getElementById('runner-1').classList.toggle('hidden', !bases[0]);
+      document.getElementById('runner-2').classList.toggle('hidden', !bases[1]);
+      document.getElementById('runner-3').classList.toggle('hidden', !bases[2]);
+
+      const count = bases.filter(Boolean).length;
+      const statusText = count === 0 ? 'Bases Empty' : count === 3 ? '🔥 BASES LOADED!' : `${count} Runner(s) on Base`;
+      document.getElementById('bases-status').textContent = statusText;
+    }
+
+    function handleOptionClick(isCorrect, btnEl) {
+      if (answeredCurrent) return;
+      answeredCurrent = true;
+
+      if (isCorrect) {
+        btnEl.className = 'p-4 rounded-2xl border-2 border-emerald-300 bg-emerald-600 text-white font-black text-base sm:text-lg text-left shadow-lg';
+        advanceBases(1);
+      } else {
+        btnEl.className = 'p-4 rounded-2xl border-2 border-red-400 bg-red-800 text-white font-black text-base sm:text-lg text-left';
+        addStrike();
+      }
+      revealAnswer();
+    }
+
+    function revealAnswer() {
+      const q = QUESTIONS[currentQ];
+      document.getElementById('answer-text').textContent = q.answer;
+      document.getElementById('answer-box').classList.remove('hidden');
+    }
+
+    function renderQuestion() {
+      answeredCurrent = false;
+      const q = QUESTIONS[currentQ];
+      document.getElementById('inning-badge').textContent = q.inning;
+      document.getElementById('moderator-badge').textContent = `Moderator: ${q.moderator}`;
+      document.getElementById('q-counter').textContent = `Question ${currentQ + 1} / ${QUESTIONS.length}`;
+      document.getElementById('question-text').textContent = q.text;
+      document.getElementById('answer-box').classList.add('hidden');
+
+      const grid = document.getElementById('options-grid');
+      grid.innerHTML = '';
+
+      if (q.options.length > 0) {
+        q.options.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'p-4 rounded-2xl border-2 border-slate-700 bg-slate-950 hover:border-sky-400 text-slate-100 font-extrabold text-base sm:text-lg text-left transition-all cursor-pointer';
+          btn.textContent = opt.label;
+          btn.onclick = () => handleOptionClick(opt.correct, btn);
+          grid.appendChild(btn);
+        });
+      } else {
+        grid.innerHTML = `
+          <div class="col-span-full bg-slate-950/80 border border-amber-400/40 rounded-2xl p-4 text-sm text-amber-200 font-semibold">
+            🎤 Open Speaking Challenge! Listen to the student and click <strong>Single</strong> or <strong>Home Run!</strong> on the left field if they succeed.
+          </div>
+        `;
+      }
+    }
+
+    function nextQuestion() {
+      if (currentQ < QUESTIONS.length - 1) {
+        currentQ++;
+        renderQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentQ > 0) {
+        currentQ--;
+        renderQuestion();
+      }
+    }
+
+    window.onload = () => {
+      updateRosterCounter();
+      updateScoreboardUI();
+      updateFieldUI();
+      renderQuestion();
+    };
+  </script>
+</body>
+</html>
